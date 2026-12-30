@@ -24,6 +24,34 @@ test('accepts blogspot.com as a domain', () => {
   assert.equal(extract('a blogspot.com b').length, 1);
 });
 
+test('extracts complete URLs and email addresses with many hostname labels', () => {
+  const host = 'hashtaggamesappreciation.z26.web.core.windows.net';
+  const url = `https://${host}/sources/2026-12-12.html`;
+  const address = `info@${host}`;
+  const text = `🐪 ${url} mailto:${address}.`;
+  const start = text.indexOf('mailto:');
+  assert.deepEqual(extract(text), [{ url, indices: [3, 3 + url.length] }]);
+  assert.deepEqual(extractEmailAddressesWithIndices(text), [
+    { email: address, url: `mailto:${address}`, indices: [start, start + 7 + address.length] },
+  ]);
+});
+
+test('accepts a 253-character hostname and rejects a 254-character hostname', () => {
+  const host = 'a.'.repeat(125) + 'com';
+  assert.deepEqual(extract(host).map((x) => x.url), [`https://${host}`]);
+  assert.deepEqual(extractEmailAddresses(`x@${host}`), [`x@${host}`]);
+
+  const overlong = `a${host}`;
+  assert.deepEqual(extract(overlong), []);
+  assert.deepEqual(extractEmailAddresses(`x@${overlong}`), []);
+});
+
+test('does not link a valid-looking prefix of a longer invalid hostname', () => {
+  const host = 'a.b.c.d.e.com.invalid';
+  assert.deepEqual(extract(host), []);
+  assert.deepEqual(extractEmailAddresses(`x@${host}`), []);
+});
+
 test('does not regard .com alone as a domain', () => {
   assert.equal(extract('a com b').length, 0);
 });
