@@ -39,7 +39,7 @@ const SCHEME_RE = new RegExp(
 );
 
 const PREFIX_RE = new RegExp(
-  `^(?:[-${LNM}${SEP_EXTRAS}]+[.。]){1,4}[-${LNM}]+(?![-${LNM}])`,
+  `^(?:[-${LNM}${SEP_EXTRAS}]+[.。])+[-${LNM}]+(?![-${LNM}])`,
   'u',
 );
 

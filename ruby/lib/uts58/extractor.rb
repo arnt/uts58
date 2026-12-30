@@ -94,7 +94,7 @@ module Uts58
         end
         # look for the prefix that might be a hostname or an IDN.
         # this is a somewhat sloppy match, with a few false positives.
-        prefix = /\A([-\p{L}\p{N}\p{M}\u00DF\u03C2\u06FD\u06FE\u0F0B\u3007]+[\.。]){1,4}[-\p{L}\p{N}\p{M}]+(?![-\p{L}\p{N}\p{M}])/.match(s)
+        prefix = /\A([-\p{L}\p{N}\p{M}\u00DF\u03C2\u06FD\u06FE\u0F0B\u3007]+[\.。])+[-\p{L}\p{N}\p{M}]+(?![-\p{L}\p{N}\p{M}])/.match(s)
         if prefix && prefix[0].length < 254
           host_raw = prefix.match(0).gsub(/。/, ".")
           next unless valid_labels?(host_raw)
@@ -186,7 +186,7 @@ module Uts58
         local = lp_match[0]
         next if local.start_with?('.') || local.end_with?('.') || local.include?('..')
         s = match.post_match
-        prefix = /\A([-\p{L}\p{N}\p{M}ßς۽۾་〇]+[\.。]){1,4}[-\p{L}\p{N}\p{M}]+(?![-\p{L}\p{N}\p{M}])/.match(s)
+        prefix = /\A([-\p{L}\p{N}\p{M}ßς۽۾་〇]+[\.。])+[-\p{L}\p{N}\p{M}]+(?![-\p{L}\p{N}\p{M}])/.match(s)
         next unless prefix && prefix[0].length < 254
         host_raw = prefix.match(0).gsub(/。/, ".")
         next unless valid_labels?(host_raw)

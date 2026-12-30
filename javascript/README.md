@@ -49,6 +49,9 @@ extractUrlsWithIndices('blogspot.com is still a thing');
 // => [{ url: 'https://blogspot.com', indices: [0, 12] }]
 ```
 
+Hostnames can have any number of labels, provided the matched hostname is
+at most 253 input codepoints. This applies to both URLs and email addresses.
+
 As in `twitter-text`, you can pass `{ extractUrlsWithoutProtocol: false }`
 to find only links that start with `http://` or `https://`. The default is
 `true`, matching UTS58.

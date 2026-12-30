@@ -21,6 +21,34 @@ RSpec.describe "Extraction" do
     expect(extract_urls("a blogspot.com b").count).to eq(1)
   end
 
+  it "extracts complete URLs and email addresses with many hostname labels" do
+    host = "hashtaggamesappreciation.z26.web.core.windows.net"
+    url = "https://#{host}/sources/2026-12-12.html"
+    address = "info@#{host}"
+    text = "🐪 #{url} mailto:#{address}."
+    expect(extract_urls(text)).to eq([{ url: url, indices: [2, 2 + url.length] }])
+    start = text.index("mailto:")
+    expect(@extractor.extract_email_addresses_with_indices(text)).to eq([
+      { email: address, url: "mailto:#{address}", indices: [start, start + 7 + address.length] }
+    ])
+  end
+
+  it "accepts a 253-character hostname and rejects a 254-character hostname" do
+    host = "a." * 125 + "com"
+    expect(extract_urls(host).map { |x| x[:url] }).to eq(["https://#{host}"])
+    expect(@extractor.extract_email_addresses("x@#{host}")).to eq(["x@#{host}"])
+
+    overlong = "a" + host
+    expect(extract_urls(overlong)).to be_empty
+    expect(@extractor.extract_email_addresses("x@#{overlong}")).to be_empty
+  end
+
+  it "does not link a valid-looking prefix of a longer invalid hostname" do
+    host = "a.b.c.d.e.com.invalid"
+    expect(extract_urls(host)).to be_empty
+    expect(@extractor.extract_email_addresses("x@#{host}")).to be_empty
+  end
+
   it "does not regard .com has a domain" do
     expect(extract_urls("a com b").count).to eq(0)
   end
